@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12161c">
+<title>Compass Floor Plan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="secureWarning" class="banner hidden">
+  Compass sensors need HTTPS (or localhost). Deploy this to a static host (Netlify/Vercel/GitHub Pages) to use it on your phone.
+</div>
+
+<header>
+  <h1>Compass Floor Plan</h1>
+  <div id="roomLabel" class="room-label">Room 1</div>
+</header>
+
+<main>
+  <canvas id="plan" width="800" height="600"></canvas>
+
+  <div class="heading-readout" id="headingBox">
+    <div class="compass-dial">
+      <div class="needle" id="needle"></div>
+      <span class="n-mark">N</span>
+    </div>
+    <div class="heading-text">
+      <div class="deg" id="headingDeg">--°</div>
+      <div class="card" id="headingCard">--</div>
+    </div>
+  </div>
+
+  <div class="primary-controls">
+    <button id="startCompassBtn" class="btn wide">Start Compass</button>
+
+    <div class="row">
+      <label class="switch-label">
+        <input type="checkbox" id="manualToggle">
+        Manual heading
+      </label>
+      <input type="number" id="manualHeading" class="manual-input hidden" placeholder="deg" min="0" max="359">
+    </div>
+
+    <div class="row">
+      <input type="text" id="distanceInput" class="distance-input" placeholder="e.g. 10'6&quot; or 3.2m" inputmode="decimal">
+      <button id="unitToggle" class="btn small">ft/in</button>
+    </div>
+
+    <button id="addWallBtn" class="btn wide primary">Add Wall</button>
+
+    <div class="row two">
+      <button id="undoBtn" class="btn">Undo Last</button>
+      <button id="openingBtn" class="btn">+ Door/Window</button>
+    </div>
+  </div>
+
+  <details class="advanced">
+    <summary>Advanced &amp; Calibration</summary>
+
+    <div class="section">
+      <h3>Snap Angle</h3>
+      <select id="snapSelect">
+        <option value="0">Off</option>
+        <option value="15">15°</option>
+        <option value="45" selected>45°</option>
+        <option value="90">90°</option>
+      </select>
+    </div>
+
+    <div class="section">
+      <h3>Calibrate North</h3>
+      <p class="hint">Point the phone the direction you know is a specific heading, type that heading below, then tap Set.</p>
+      <div class="row">
+        <input type="number" id="calInput" placeholder="actual deg" min="0" max="359">
+        <button id="calSetBtn" class="btn small">Set</button>
+        <button id="calClearBtn" class="btn small">Clear</button>
+      </div>
+      <div class="row quick-cardinal">
+        <button class="btn tiny" data-deg="0">N</button>
+        <button class="btn tiny" data-deg="90">E</button>
+        <button class="btn tiny" data-deg="180">S</button>
+        <button class="btn tiny" data-deg="270">W</button>
+      </div>
+      <div class="hint" id="calStatus">No calibration offset set.</div>
+    </div>
+
+    <div class="section">
+      <h3>Rooms</h3>
+      <div class="row">
+        <button id="newRoomBtn" class="btn">New Room</button>
+        <button id="deleteRoomBtn" class="btn danger">Delete Room</button>
+      </div>
+      <div id="roomList" class="room-list"></div>
+    </div>
+
+    <div class="section">
+      <h3>Export / Save</h3>
+      <div class="row">
+        <button id="exportPngBtn" class="btn">Export PNG</button>
+        <button id="exportJsonBtn" class="btn">Export JSON</button>
+      </div>
+      <div class="row">
+        <button id="importJsonBtn" class="btn">Import JSON</button>
+        <input type="file" id="importFile" accept="application/json" class="hidden">
+        <button id="clearAllBtn" class="btn danger">Clear All</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Wall Log</h3>
+      <div id="wallLog" class="wall-log"></div>
+    </div>
+  </details>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
