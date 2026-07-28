@@ -15,6 +15,8 @@
   };
 
   let rawHeading = null; // last raw heading from sensor, 0-360
+  let rawBeta = null; // front-back tilt, degrees
+  let rawGamma = null; // left-right tilt, degrees
   let manualMode = false;
   let pendingOpeningForSegment = null;
 
@@ -118,6 +120,8 @@
     } else if (event.alpha != null && event.beta != null && event.gamma != null) {
       heading = computeCompassHeading(event.alpha, event.beta, event.gamma);
     }
+    if (event.beta != null) rawBeta = event.beta;
+    if (event.gamma != null) rawGamma = event.gamma;
     if (heading != null && !isNaN(heading)) {
       rawHeading = heading;
       if (!manualMode) updateHeadingDisplay();
@@ -303,7 +307,7 @@
 
   // ---------- UI ----------
   const el = {};
-  ['secureWarning', 'roomLabel', 'headingDeg', 'headingCard', 'needle',
+  ['secureWarning', 'roomLabel', 'headingDeg', 'headingCard', 'needle', 'tiltStatus',
     'startCompassBtn', 'manualToggle', 'manualHeading', 'distanceInput', 'unitToggle',
     'addWallBtn', 'undoBtn', 'openingBtn', 'snapSelect', 'calInput', 'calSetBtn', 'calClearBtn',
     'calStatus', 'newRoomBtn', 'deleteRoomBtn', 'roomList', 'exportPngBtn', 'exportJsonBtn',
@@ -315,6 +319,25 @@
     el.headingDeg.textContent = Math.round(h) + '°';
     el.headingCard.textContent = cardinal(h);
     el.needle.style.transform = `translate(-50%, -100%) rotate(${h}deg)`;
+    updateTiltStatus();
+  }
+
+  function updateTiltStatus() {
+    if (manualMode || rawBeta == null || rawGamma == null) {
+      el.tiltStatus.textContent = '';
+      el.tiltStatus.className = 'tilt-status';
+      return;
+    }
+    // Distance from "lying flat, screen up" (beta=0, gamma=0).
+    const betaDelta = Math.min(Math.abs(rawBeta), Math.abs(180 - Math.abs(rawBeta)));
+    const tilt = Math.sqrt(betaDelta * betaDelta + rawGamma * rawGamma);
+    if (tilt < 15) {
+      el.tiltStatus.textContent = 'Flat — stable reading';
+      el.tiltStatus.className = 'tilt-status ok';
+    } else {
+      el.tiltStatus.textContent = `Tilted ~${Math.round(tilt)}° — lay it flatter`;
+      el.tiltStatus.className = 'tilt-status warn';
+    }
   }
 
   function activeRoom() { return state.rooms[state.activeRoom]; }

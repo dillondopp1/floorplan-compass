@@ -128,6 +128,15 @@ canvas {
   margin-top: 4px;
 }
 
+.tilt-status {
+  font-size: 12px;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.tilt-status.ok { color: var(--accent2); }
+.tilt-status.warn { color: #f0b429; }
+
 .primary-controls {
   display: flex;
   flex-direction: column;
