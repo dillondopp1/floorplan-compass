@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Teton Vault building walkthrough</title>
+<meta name="claude:search" content="Walkable life-size 3D model of a 30 by 100 foot pole vault building with barn doors, wood trusses, runway, pit, climbing wall and gym gear. Walk around, open doors, fold equipment and watch an animated vaulter. A virtual tour or VR walkthrough.">
+<link rel="icon" href="logo.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#9cc4e4;font:16px/1.4 system-ui,sans-serif;color:#13202c}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#enter{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);font:700 24px system-ui;padding:18px 40px;border:0;border-radius:14px;background:#a32d2d;color:#fff;cursor:pointer;white-space:nowrap}
+#enter[disabled]{background:#13202ccc;font-size:15px;font-weight:500;padding:10px 18px}
+#top{position:fixed;left:12px;top:12px;right:12px;display:flex;gap:10px;align-items:center;pointer-events:none}
+#top>*{pointer-events:auto}
+#mb{font:600 16px system-ui;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#13202c;color:#fff;cursor:pointer}
+#tip{background:#fffffff0;border-radius:10px;padding:8px 12px;font-size:14px}
+#menu{position:fixed;left:12px;top:66px;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 190px);overflow:auto;background:#13202cf2;border-radius:14px;padding:10px;display:none;grid-template-columns:1fr 1fr;gap:8px}
+#menu.on{display:grid}
+#menu button{font:500 14px system-ui;min-height:44px;border:0;border-radius:8px;background:#2d4053;color:#fff;padding:6px;cursor:pointer}
+#menu button.on{background:#a32d2d}
+button:focus-visible{outline:3px solid #ef9f27;outline-offset:2px}
+#pad{position:fixed;right:14px;bottom:100px;display:none;flex-direction:column;gap:8px}
+#pad button{width:64px;height:64px;border-radius:50%;border:0;background:#13202cbb;color:#fff;font-size:26px;touch-action:none;user-select:none;-webkit-user-select:none}
+@media (pointer:coarse){#pad{display:flex}}
+</style></head><body>
+<canvas id="c" aria-label="Walkable 3D model of the 30 by 100 foot pole vault building"></canvas>
+<div id="top"><button id="mb" aria-expanded="false">Menu</button><div id="tip">Drag to look around. Walk with W A S D or the arrow buttons.</div></div>
+<div id="menu"></div>
+<div id="pad"><button data-m="1" aria-label="Walk forward">&#9650;</button><button data-m="-1" aria-label="Walk backward">&#9660;</button></div>
+<button id="enter" disabled>Checking for a VR headset</button>
+<script type="module" src="app.js"></script>
+</body></html>
