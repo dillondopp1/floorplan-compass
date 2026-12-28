@@ -9,7 +9,7 @@ const sc=new THREE.Scene();sc.background=new THREE.Color(0xa9cde8);sc.fog=new TH
 const cam=new THREE.PerspectiveCamera(70,1,0.08,600);
 const rig=new THREE.Group();rig.add(cam);sc.add(rig);cam.position.y=5.6*FT;cam.rotation.order='YXZ';
 const world=new THREE.Group();world.scale.setScalar(F);sc.add(world);
-sc.add(new THREE.HemisphereLight(0xffffff,0x9a9384,2.3));
+const hemi=new THREE.HemisphereLight(0xffffff,0x9a9384,2.3);sc.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff4e0,1.5);sun.position.set(-40,80,-50);sc.add(sun);
 
 // ---------- helpers
@@ -234,6 +234,7 @@ const A=[
 ['',()=>SIZE>1?'Size: feels real':'Size: exact',()=>SIZE>1,()=>setSize(SIZE>1?1:1.15)],
 ['',()=>'Clear the floor',()=>0,()=>GEAR.forEach(q=>set(q,false))],
 ['',()=>'Set up all gear',()=>0,()=>{if(S.pb)toggle('pb');set('mz',false);set('cg',false);['tr','tm','pl','rk','bl'].forEach(q=>set(q,true))}],
+['',()=>'Jump scare: '+(boo.on?'on':'off'),()=>boo.on,()=>{boo.on=!boo.on;boo.t=0;boo.wait=12+Math.random()*28;sound();if(!boo.on)endBoo()}],
 ['',()=>'Go outside',()=>0,go(15,-30,0)],
 ['',()=>'Go to runway',()=>0,go(11,30,-.15)],
 ['',()=>'Go to the pit',()=>0,go(8,72,-.5)],
@@ -266,7 +267,7 @@ function goTo(x,z,y,yaw){rig.updateMatrixWorld(true);if(yaw!==undefined)turn(yaw
 // ---------- headset menu
 const MW=1.25,MH=1.25,mcv=document.createElement('canvas');mcv.width=1200;mcv.height=1200;const mk=mcv.getContext('2d'),mtex=new THREE.CanvasTexture(mcv);mtex.colorSpace=THREE.SRGBColorSpace;mtex.anisotropy=8;
 const menu=new THREE.Mesh(new THREE.PlaneGeometry(MW,MH),new THREE.MeshBasicMaterial({map:mtex,fog:false,depthTest:false,transparent:true}));menu.renderOrder=10;menu.visible=false;sc.add(menu);
-let menuDirty=true,hot=-1;const cell=i=>({x:24+(i%3)*388,y:112+Math.floor(i/3)*119,w:376,h:108});
+let menuDirty=true,hot=-1;const cell=i=>({x:24+(i%3)*388,y:112+Math.floor(i/3)*107,w:376,h:97});
 function paint(){mk.clearRect(0,0,1200,1200);mk.fillStyle='#13202c';mk.beginPath();mk.roundRect(0,0,1200,1200,36);mk.fill();mk.fillStyle='#fff';mk.textBaseline='middle';mk.textAlign='left';mk.font='700 46px sans-serif';mk.fillText('Point and pull the trigger',32,58);
 A.forEach((a,i)=>{const c=cell(i);mk.fillStyle=i===hot?'#ef9f27':a[2]()?'#a32d2d':'#2d4053';mk.beginPath();mk.roundRect(c.x,c.y,c.w,c.h,18);mk.fill();mk.fillStyle=i===hot?'#13202c':'#fff';mk.textAlign='center';mk.font='600 38px sans-serif';mk.fillText(a[1](),c.x+c.w/2,c.y+c.h/2,c.w-20)});mtex.needsUpdate=true}
 function openMenu(){cam.getWorldPosition(tmp);cam.getWorldDirection(dirV);dirV.y=0;dirV.normalize();menu.position.copy(tmp).addScaledVector(dirV,1.35);menu.position.y=tmp.y-.1;menu.lookAt(tmp.x,menu.position.y,tmp.z);menu.visible=true;menuDirty=true}
@@ -301,6 +302,38 @@ else{if(Math.abs(x)>.7&&!tpOn){if(!snap){turn(x>0?-Math.PI/6:Math.PI/6);snap=tru
 if(y<-.7&&Math.abs(x)<.5)tpOn=true;if(tpOn){if(Math.hypot(x,y)>.35)teleArc(c);else{tpOn=false;tpLine.visible=tpRing.visible=false;if(tp){goTo(tp[0],tp[1],tp[2]);tp=null}}}}});
 let nh=-1;ctrls.forEach(c=>{if(!c.visible)return;const p=aim(c);c.userData.line.scale.z=p.d;c.userData.line.material.color.setHex(p.act||p.i>=0?0xef9f27:0xffffff);if(p.i>=0)nh=p.i});if(nh!==hot){hot=nh;menuDirty=true}}
 
+// ---------- jump scare. Off unless switched on in the menu, or the link ends in ?boo
+const boo={on:/[?&]boo/.test(location.search),t:0,wait:15+Math.random()*25,phase:0,from:new V3(),dir:new V3()};
+const ghost=new THREE.Group();ghost.visible=false;sc.add(ghost);
+(function(){const dk=new THREE.MeshBasicMaterial({color:0x07070a,fog:false}),ey=new THREE.MeshBasicMaterial({color:0xff2a12,fog:false}),wh=new THREE.MeshBasicMaterial({color:0xe9e2c8,fog:false}),rd=new THREE.MeshBasicMaterial({color:0x5a0606,fog:false}),fc=new THREE.MeshBasicMaterial({color:0x24242b,fog:false});
+const a=(g,m,x,y,z,sx=1,sy=1,sz=1,rz=0)=>{const q=new THREE.Mesh(g,m);q.position.set(x,y,z);q.scale.set(sx,sy,sz);q.rotation.z=rz;ghost.add(q);return q},sp=new THREE.SphereGeometry(1,20,14),cn=new THREE.ConeGeometry(1,1,6),cy=new THREE.CylinderGeometry(1,1,1,8);
+// origin is between the eyes, facing +z
+a(sp,fc,0,-.04,-.12,.155,.23,.16);[-1,1].forEach(i=>{a(sp,dk,i*.06,.03,.015,.047,.055,.03);const e=a(sp,ey,i*.06,.03,.04,.021,.021,.014);e.name='eye'});
+a(sp,rd,0,-.14,.0,.09,.085,.045);for(let i=-3;i<=3;i++){a(cn,wh,i*.022,-.085-Math.abs(i)*.004,.043,.011,.045,.008,Math.PI);a(cn,wh,i*.02,-.2+Math.abs(i)*.007,.04,.01,.04,.008)}
+a(cy,dk,0,-.33,-.12,.05,.2,.05);a(sp,dk,0,-.75,-.16,.26,.45,.15);[-1,1].forEach(i=>{a(cy,dk,i*.36,-.42,.02,.04,.42,.04,i*1.15);a(cy,dk,i*.52,-.2,.12,.032,.42,.032,-i*.25);for(let k=-2;k<=2;k++)a(cn,dk,i*.47+k*.028,.06,.14,.011,.17,.011,-k*.16);a(cy,dk,i*.12,-1.4,-.16,.06,.95,.06)})})();
+let ac=null;function sound(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch{}}
+addEventListener('pointerdown',()=>{if(boo.on)sound()});
+function noise(d){const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const n=ac.createBufferSource();n.buffer=b;return n}
+function play(kind){if(!ac||ac.state!=='running')return;const t=ac.currentTime,out=ac.createGain(),lim=ac.createDynamicsCompressor();out.connect(lim);lim.connect(ac.destination);
+if(kind==='dark'){out.gain.setValueAtTime(.5,t);const n=noise(.25),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=700;g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);n.connect(f).connect(g).connect(out);n.start(t);
+[41,43.5].forEach(q=>{const o=ac.createOscillator(),h=ac.createGain();o.type='sawtooth';o.frequency.value=q;const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=160;h.gain.setValueAtTime(0,t);h.gain.linearRampToValueAtTime(.5,t+3);h.gain.linearRampToValueAtTime(0,t+3.4);o.connect(l).connect(h).connect(out);o.start(t);o.stop(t+3.5)})}
+else{out.gain.setValueAtTime(.55,t);out.gain.setValueAtTime(.55,t+.75);out.gain.exponentialRampToValueAtTime(.001,t+1.35);[620,655,930,1240].forEach((q,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=i%2?'square':'sawtooth';o.frequency.setValueAtTime(q*.6,t);o.frequency.exponentialRampToValueAtTime(q*1.6,t+.18);o.frequency.exponentialRampToValueAtTime(q*.7,t+1.3);g.gain.value=.16;o.connect(g).connect(out);o.start(t);o.stop(t+1.4)});
+const n=noise(1.4),f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;f.Q.value=.7;n.connect(f).connect(out);n.start(t);const b=ac.createOscillator(),bg=ac.createGain();b.frequency.setValueAtTime(110,t);b.frequency.exponentialRampToValueAtTime(35,t+.5);bg.gain.setValueAtTime(.9,t);bg.gain.exponentialRampToValueAtTime(.001,t+.6);b.connect(bg).connect(out);b.start(t);b.stop(t+.6)}}
+const buzz=(p,ms)=>ctrls.forEach(c=>{try{c.userData.src?.gamepad?.hapticActuators?.[0]?.pulse(p,ms)}catch{}});
+function dim(k){hemi.intensity=2.3*k;sun.intensity=1.5*k;const m=(c,h)=>c.setHex(h).multiplyScalar(k);m(sc.background,0xa9cde8);m(sc.fog.color,0xa9cde8);m(ledM.color,0xffffff);m(logoM.color,0xffffff);ceilM.emissiveIntensity=k}
+function endBoo(){boo.phase=0;boo.t=0;boo.wait=60+Math.random()*90;ghost.visible=false;dim(1)}
+const flatDir=()=>{cam.getWorldDirection(dirV);dirV.y=0;return dirV.normalize()};
+function scare(dt){if(!boo.on)return;const[x,z]=headFt(),inside=x>0&&x<30&&z>2&&z<98;
+if(!boo.phase){if(inside&&!menu.visible)boo.t+=dt;if(boo.t>boo.wait){boo.phase=1;boo.t=0;closeMenu();play('dark');buzz(.3,120);dim(.035)}return}
+boo.t+=dt;cam.getWorldPosition(tmp);const hx=tmp.x,hy=tmp.y,hz=tmp.z;
+if(boo.phase===1){if(boo.t<1.3)return; // eyes open somewhere ahead of you
+if(!ghost.visible){flatDir();boo.dir.copy(dirV);let d=1.6;for(let q=1.6;q<7.5;q+=.4){const X=(hx+dirV.x*q)/F,Z=(hz+dirV.z*q)/F;if(X<1.2||X>28.8||Z<1.5||Z>97)break;d=q}boo.from.set(hx+dirV.x*d,hy+.25,hz+dirV.z*d);ghost.visible=true}
+ghost.position.copy(boo.from);ghost.lookAt(hx,boo.from.y,hz);const bl=boo.t>2&&boo.t<2.15;ghost.children.forEach(c=>{if(c.name==='eye'){c.visible=!bl;c.scale.set(.04,.04,.03)}});
+if(boo.t>3.1){boo.phase=2;boo.t=0;play('scream');buzz(1,900)}}
+else if(boo.phase===2){dim(.3);ghost.children.forEach(c=>{if(c.name==='eye'){c.visible=true;c.scale.set(.021,.021,.014)}});flatDir();const k=Math.min(1,boo.t/.32),e=k*k,end=new V3(hx+dirV.x*.62,hy-.02,hz+dirV.z*.62);ghost.position.copy(boo.from).lerp(end,e);if(k===1){ghost.position.x+=(Math.random()-.5)*.03;ghost.position.y+=(Math.random()-.5)*.03}ghost.lookAt(hx,ghost.position.y,hz);
+if(boo.t>1.15){boo.phase=3;boo.t=0;ghost.visible=false;dim(.035)}}
+else{const k=Math.min(1,Math.max(0,(boo.t-.5)/1.2));dim(.035+.965*k);if(k===1)endBoo()}}
+
 // ---------- page controls (phone and computer)
 const keys={};let padM=0,pitchA=.02,yawA=0;
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;padM=0});
@@ -316,7 +349,7 @@ function pageInput(dt){const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdow
 const eb=document.getElementById('enter');
 (async()=>{let ok=false;try{ok=!!navigator.xr&&await navigator.xr.isSessionSupported('immersive-vr')}catch{}
 if(!ok){eb.textContent='Open this page in the Quest browser for VR';return}
-eb.disabled=false;eb.textContent='Enter VR';eb.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});R.xr.setFoveation(1);await R.xr.setSession(s)}catch(e){eb.textContent='VR did not start. Tap to try again'}}})();
+eb.disabled=false;eb.textContent='Enter VR';eb.onclick=async()=>{sound();try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});R.xr.setFoveation(1);await R.xr.setSession(s)}catch(e){eb.textContent='VR did not start. Tap to try again'}}})();
 R.xr.addEventListener('sessionstart',()=>{const h=headFt(),y=feet,a=heading();cam.rotation.set(0,0,0);started=2;startAt=[h[0],h[1],y,a]});
 R.xr.addEventListener('sessionend',()=>{const h=startAt||[15,-30,0,0];closeMenu();tpLine.visible=tpRing.visible=false;cam.position.set(0,5.6*FT,0);cam.rotation.set(0,0,0);rig.updateMatrixWorld(true);goTo(h[0],h[1],h[2],h[3]);eb.textContent='Enter VR'});
 let started=0,startAt=null;
@@ -330,7 +363,7 @@ const[x,z]=headFt();if(autoDoor){const near=Math.abs(z)<26&&Math.abs(x-15)<22;if
 const tg=S.door?1:0;if(dPos!==tg)dPos=tg>dPos?Math.min(1,dPos+dt*.5):Math.max(0,dPos-dt*.5);dL.position.x=-7*dPos;dR.position.x=7*dPos;
 const fl=floorAt(x,z,feet);feet+=(fl-feet)*Math.min(1,dt*10);if(Math.abs(fl-feet)<.01)feet=fl;rig.position.y=feet*F;
 if(vPlay){vT+=dt*(slow?.3:1);if(vT>T5)vT=0}VG.visible=S.pt&&!S.pb&&!S.cg;if(VG.visible)draw(frame(vT));
-if(menuDirty){if(menu.visible)paint();hb.forEach((b,i)=>{b.textContent=A[i][1]();b.classList.toggle('on',!!A[i][2]())});menuDirty=false}
+scare(dt);if(menuDirty){if(menu.visible)paint();hb.forEach((b,i)=>{b.textContent=A[i][1]();b.classList.toggle('on',!!A[i][2]())});menuDirty=false}
 R.render(sc,cam)}
 R.setAnimationLoop(tick);
-window.__vr={goTo,S,toggle,set,headFt,get feet(){return feet},cam,R,openMenu,menu,setSize,setT:t=>{vT=t},stop:()=>R.setAnimationLoop(null),tick,A,build};
+window.__vr={goTo,S,toggle,set,headFt,get feet(){return feet},cam,R,openMenu,menu,setSize,boo,ghost,setT:t=>{vT=t},stop:()=>R.setAnimationLoop(null),tick,A,build};
